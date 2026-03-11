@@ -23,13 +23,19 @@ class MAPPOAgent:
     MAPPO-style agent (centralised actor/critic, multi-user action).
     """
 
-    def __init__(self, obs_dim, n_users):
-        self.n_users = n_users
-        self.policy = PolicyNet(obs_dim, n_users)
-        self.value_fn = ValueNet(obs_dim)
+def __init__(self, obs_dim, n_users):
+    self.n_users = n_users
 
-        self.opt_p = optim.Adam(self.policy.parameters(), lr=LR_ACTOR)
-        self.opt_v = optim.Adam(self.value_fn.parameters(), lr=LR_CRITIC)
+    # Safe device detection
+    self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    # Networks
+    self.policy = PolicyNet(obs_dim, n_users).to(self.device)
+    self.value_fn = ValueNet(obs_dim).to(self.device)
+
+    # Optimizers
+    self.opt_p = optim.Adam(self.policy.parameters(), lr=LR_ACTOR)
+    self.opt_v = optim.Adam(self.value_fn.parameters(), lr=LR_CRITIC)
 
     # --------------------------------------------------------------
     def train(self, env, episodes=EPISODES, tag="MAPPO"):
